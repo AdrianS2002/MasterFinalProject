@@ -25,26 +25,26 @@ export class UsersService {
   constructor(private http: HttpClient) {}
 
   getAllUsers(): Observable<User[]> {
-    return this.http.get<User[]>(`${this.apiUrl}`);
+    return this.http.get<User[]>(`${this.apiUrl}`, {withCredentials:true});
   }
 
   getUserById(id: number): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/${id}`);
+    return this.http.get<User>(`${this.apiUrl}/${id}`, {withCredentials:true});
   }
 
   createUser(user: Partial<User>): Observable<any> {
-    return this.http.post(`${this.apiUrl}`, user);
+    return this.http.post(`${this.apiUrl}`, user, {withCredentials:true});
   }
 
   updateUser(id: number, user: Partial<User>): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}`, user);
+    return this.http.put(`${this.apiUrl}/${id}`, user, {withCredentials:true});
   }
 
   deleteUser(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
+    return this.http.delete(`${this.apiUrl}/${id}`, {withCredentials:true});
   }
 
   getConsumptionPointByUsername(username: string): Observable<ConsumptionPoint> {
-    return this.http.get<ConsumptionPoint>(`${this.apiUrl}/consumption-point/${username}`);
+    return this.http.get<ConsumptionPoint>(`${this.apiUrl}/consumption-point/${username}`, {withCredentials:true});
   }
 }

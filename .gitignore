@@ -90,3 +90,7 @@ typings/
 .dynamodb/ 
 
 *.exe
+
+/distributed-nodes/.venv/
+/distributed-nodes/deployment/
+/distributed-nodes/__pycache__/

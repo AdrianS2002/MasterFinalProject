@@ -111,7 +111,7 @@ async function getLastKnownGlobalTimestamp(contract_address) {
 
 //  Obține timestamp-ul global actualizat
 async function getLastUpdatedTimestamp(contract_address) {
-    const contract = new ethers.Contract(contract_address, abi, provider);
+    const contract = new ethers.Contract(contract_address, ["function getLastUpdatedTimestamp() view returns (uint256)"], provider);
     try {
         let result = await contract.getLastUpdatedTimestamp();
         return result; //  NU `{ lastUpdatedTimestamp: result }`

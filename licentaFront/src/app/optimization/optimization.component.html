@@ -1,36 +1,8 @@
+<app-dashboard (nodeBaseline)="onNodeBaseline($event)" [path]="userRole === 'MANAGER' ? 'manager/grid' : 'own-schedule'"/>
 @if(userRole === 'MANAGER')
 {
 <div class="optimization-wrapper fade-in fade-out">
   <div class="chart-grid fade-in fade-out">
-    <div class="chart-container line-chart">
-      <h2>Community Energy Optimization</h2>
-      <div class="chart-wrapper" *ngIf="!isLoadingChart; else loadingLine">
-        <!-- <button class="reset-zoom-btn" (click)="resetZoom()" title="Reset Zoom">
-          <img src="zoom.png" alt="Reset" />
-        </button> -->
-        <!-- <canvas baseChart [data]="chartData" [options]="chartOptions" [type]="'line'"></canvas> -->
-         <canvas baseChart
-          [data]="chartResultsData"
-          [options]="chartResultsOptions"
-          [type]="'line'">
-  </canvas>
-        <!-- <div class="heatmap-legend">
-          <div><span class="legend-box" style="background-color: purple"></span>Hour 1</div>
-          <div><span class="legend-box" style="background-color: red"></span>Hour 4</div>
-          <div><span class="legend-box" style="background-color: green"></span>Hour 8</div>
-          <div><span class="legend-box" style="background-color: orange"></span>Hour 12</div>
-          <div><span class="legend-box" style="background-color: fuchsia"></span>Hour 16</div>
-          <div><span class="legend-box" style="background-color: rgb(58, 58, 58)"></span>Hour 20</div>
-          <div><span class="legend-box" style="background-color: rgb(2, 214, 252) "></span>Hour 24</div>
-        </div> -->
-      </div>
-      <ng-template #loadingLine>
-        <div class="loading-background">
-          <app-loading-spinner-chart></app-loading-spinner-chart>
-        </div>
-      </ng-template>
-    </div>
-
     <div class="chart-container">
       <h2> Community Energy Optimization Map</h2>
 
@@ -96,20 +68,6 @@
      Community Energy Optimization
     </button> -->
     <div *ngIf="isLoading" class="spinner"></div>
-    <div class="frozen-cost fade-in fade-out">
-      💰 Network Cost After Optimization:
-      <strong [ngClass]="{
-                'green': costBeforeOptimization !== null && frozenCost !== null && costBeforeOptimization > frozenCost
-                }">{{ frozenCost ?? '...' }}</strong>
-    </div>
-
-    <div class="frozen-cost fade-in fade-out">
-      💰 Network Cost Before Optimization:
-      <strong [ngClass]="{
-                'red': costBeforeOptimization !== null && frozenCost !== null && costBeforeOptimization > frozenCost
-                }">{{ costBeforeOptimization ?? '...' }}</strong>
-    </div>
-
     <div class="best-plan fade-in fade-out">
       📊 Best Global Plan:
       <code>{{ bestGlobalPlan.join(', ') }}</code>
@@ -171,7 +129,7 @@
   </div>
 </div>
 }
-@else if (userRole === 'USER') {
+@else if (userRole === 'USER' && loadedWorker) {
 <div class="optimization-wrapper user fade-in fade-out">
   <div class="user-grid fade-in fade-out">
 
@@ -179,27 +137,27 @@
     <div class="card-grid">
       <div class="user-card bg-blue">
         <h3>Estimated Current Cost</h3>
-        <p>{{ currentCost }} $</p>
+        <p>{{ currentCost }}</p>
       </div>
 
       <div class="user-card bg-green">
-        <h3>Optimal anterior cost</h3>
-        <p>{{ frozenCost }} $</p>
+        <h3>Frozen objective cost</h3>
+        <p>{{ frozenCost }}</p>
       </div>
 
-      <div class="user-card bg-purple" *ngIf="initialTotalCost !== null && optimizedTotalCost !== null">
+      <div class="user-card bg-purple" *ngIf="initialTotalCost !== null && initialTotalCost > 0 && optimizedTotalCost !== null">
         <h3>Potential Economy</h3>
         <p>{{ ((initialTotalCost - optimizedTotalCost) / initialTotalCost * 100) | number: '1.0-2' }} %</p>
       </div>
 
       <div class="user-card bg-orange" *ngIf="initialTotalCost !== null">
         <h3>Initial Cost (position x tariff)</h3>
-        <p>{{ initialTotalCost | number:'1.0-2' }} $</p>
+        <p>{{ initialTotalCost | number:'1.0-2' }}</p>
       </div>
 
       <div class="user-card bg-green" *ngIf="optimizedTotalCost !== null">
         <h3> Cost After Optimization</h3>
-        <p>{{ optimizedTotalCost | number:'1.0-2' }} $</p>
+        <p>{{ optimizedTotalCost | number:'1.0-2' }}</p>
       </div>
 
     </div>

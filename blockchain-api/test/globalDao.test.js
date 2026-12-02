@@ -51,7 +51,9 @@ describe("Full DAO Integration Tests", function () {
       flexibilityBelow
     );
     await nodeContract.waitForDeployment();
-    nodeAddress = nodeContract.target || nodeContract.address;
+    nodeAddress = nodeContract.target;
+    await globalContract.registerFlatReporter(deployer.address);
+    await globalContract.registerFlatReporter(nodeAddress);
     console.log("Node contract deployed at:", nodeAddress);
   });
 
@@ -65,7 +67,7 @@ describe("Full DAO Integration Tests", function () {
         flexibilityAbove,
         deployer.address
       );
-      expect(tx).to.exist;
+      expect(tx.hash).to.match(/^0x[0-9a-f]{64}$/i);
     });
 
     it("should compute global optimal plan and update lastUpdatedTimestamp", async function () {
@@ -120,7 +122,7 @@ describe("Full DAO Integration Tests", function () {
 
     it("should update best positions and return personal best score and best position", async function () {
       const tx = await nodeDAO.updateBestPositions(nodeAddress, deployer.address);
-      expect(tx).to.exist;
+      expect(tx.hash).to.match(/^0x[0-9a-f]{64}$/i);
 
       const bestScore = await nodeDAO.getPersonalBestScore(nodeAddress);
       expect(bestScore).to.exist;
@@ -133,7 +135,7 @@ describe("Full DAO Integration Tests", function () {
 
     it("should update velocity and position", async function () {
       const tx = await nodeDAO.updateVelocityAndPosition(nodeAddress, deployer.address, globalAddress);
-      expect(tx).to.exist;
+      expect(tx.hash).to.match(/^0x[0-9a-f]{64}$/i);
 
       const posObj = await nodeDAO.getPosition(nodeAddress);
       expect(posObj.position).to.be.an("array");
@@ -143,13 +145,13 @@ describe("Full DAO Integration Tests", function () {
     it("should return objective function result for current position", async function () {
       const posObj = await nodeDAO.getPosition(nodeAddress);
       const result = await nodeDAO.getObjectiveFunctionResult(nodeAddress, posObj.position);
-      expect(result).to.exist;
+      expect(typeof result).to.equal("bigint");
       console.log("Objective function result:", result.toString());
     });
 
     it("should return frozen cost based on snapshot", async function () {
       const frozenCost = await nodeDAO.getFrozenCost(nodeAddress);
-      expect(frozenCost).to.exist;
+      expect(typeof frozenCost).to.equal("bigint");
       console.log("Frozen cost from node:", frozenCost.toString());
     });
   });

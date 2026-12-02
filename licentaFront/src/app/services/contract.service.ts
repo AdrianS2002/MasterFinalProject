@@ -33,20 +33,20 @@ export class ContractService {
   }
 
   createContract(contract: Contract): Observable<any> {
-    return this.http.post(`${this.apiUrl}`, contract);
+    return this.http.post(`${this.apiUrl}`, contract,{withCredentials:true});
   }
 
   updateContract(id: number, contract: Partial<Contract>): Observable<any> {
     console.log('📡 Sending updateContract:', id, contract);
-    return this.http.put(`${this.apiUrl}/${id}`, contract);
+    return this.http.put(`${this.apiUrl}/${id}`, contract,{withCredentials:true});
   }
 
   deleteContract(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
+    return this.http.delete(`${this.apiUrl}/${id}`,{withCredentials:true});
   }
 
   updateContractOwner(id: number, newOwner: string): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}/owner`, { newOwner });
+    return this.http.put(`${this.apiUrl}/${id}/owner`, { newOwner },{withCredentials:true});
   }
 
   getUnassignedNodes(): Observable<Contract[]> {

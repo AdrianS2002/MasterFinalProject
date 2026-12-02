@@ -22,6 +22,7 @@ interface GlobalContractInterface {
  *         the intra-cluster best plan used as the PSO social (neighbourhood) guide.
  */
 interface IClusterContract {
+    function submit(uint round, int[] calldata plan, int score) external;
     function updateNodeResult(
         int[] calldata newPosition,
         int newScore,
@@ -42,6 +43,30 @@ interface IClusterContract {
    pentru a putea recalcula costul ulterior, în condiții identice.
 */
 contract Node {
+    address public immutable administrator = msg.sender;
+    address public worker;
+    function configureWorker(address signer, address cluster) public {
+        require(msg.sender == administrator && worker == address(0) && signer != address(0) && cluster != address(0), "invalid worker");
+        worker = signer;
+        clusterContract = IClusterContract(cluster);
+        _recordBest();
+        emit ClusterContractSet(cluster);
+    }
+    function getVelocity() external view returns (int[] memory) { return velocity; }
+    function submitParticle(uint round, int[] calldata next, int[] calldata speed) external {
+        require(msg.sender == worker && next.length == position.length && speed.length == next.length, "invalid submission");
+        for (uint i = 0; i < next.length; ++i) {
+            require(next[i] >= int(flexibilityBelow[i]) - int(renewableGeneration[i]) &&
+                    next[i] <= int(flexibilityAbove[i]), "outside flexibility");
+            uint available = uint(int(flexibilityAbove[i]) - next[i]);
+            uint used = renewableGeneration[i] < available ? renewableGeneration[i] : available;
+            usedRenewablePerHour[i] = int(used);
+        }
+        position = next;
+        velocity = speed;
+        _recordBest();
+        clusterContract.submit(round, personalBestPosition, personalBestScore);
+    }
     // Vectorii pentru planul de consum (ex: 24 de ore)
     int[] public position;
     int[] public velocity;
@@ -162,11 +187,10 @@ contract Node {
      *         Once set, the node reports results to the cluster and uses the
      *         cluster best plan as its PSO social guide (c2 term).
      * @param _cluster Address of the deployed ClusterContract.
-     *                 Pass address(0) to detach and revert to flat-PSO mode.
+     *                 The caller becomes the worker for this node.
      */
     function setClusterContract(address _cluster) external {
-        clusterContract = IClusterContract(_cluster);
-        emit ClusterContractSet(_cluster);
+        configureWorker(msg.sender, _cluster);
     }
 
     /**
@@ -189,6 +213,7 @@ contract Node {
         int[] calldata _beta,
         int[] calldata _gamma
     ) external {
+        require(msg.sender == administrator && worker == address(0), "configuration locked");
         uint n = position.length;
         require(
             _w.length == n && _c1.length == n && _c2.length == n &&
@@ -339,7 +364,7 @@ contract Node {
     }
 
     // Actualizează cea mai bună poziție și transmite rezultatul către GlobalContract.
-    function updateBestPositions() public {
+    function _recordBest() private {
         int currentScore = objectiveFunction(position);
         if (currentScore < personalBestScore) {
             personalBestScore = currentScore;
@@ -353,18 +378,16 @@ contract Node {
             }
             emit BestPositionUpdated(address(this), currentScore);
         }
-        uint[] memory flexWeights = calculateFlexibilityWeight();
-        // Report to cluster if one is assigned; otherwise report directly to GlobalContract.
-        if (address(clusterContract) != address(0)) {
-            clusterContract.updateNodeResult(position, currentScore, flexWeights);
-        } else {
-            globalContract.updateNodeResult(position, currentScore, flexWeights);
-        }
+    }
+    function updateBestPositions() public {
+        require(worker == address(0) && msg.sender == administrator, "worker configured");
+        _recordBest();
+        globalContract.updateNodeResult(personalBestPosition, personalBestScore, calculateFlexibilityWeight());
     }
 
     // Calculează "ponderile de flexibilitate" pentru fiecare oră.
     function calculateFlexibilityWeight()
-        internal
+        public
         view
         returns (uint[] memory)
     {
@@ -379,6 +402,7 @@ contract Node {
     mapping(uint256 => int256) public usedRenewablePerHour;
 
     function updateVelocityAndPosition() public {
+        require(worker == address(0) && msg.sender == administrator, "worker configured");
         uint globalTimestamp = globalContract.getLastUpdatedTimestamp();
         if (globalTimestamp > lastKnownGlobalTimestamp) {
             lastKnownGlobalTimestamp = globalTimestamp;

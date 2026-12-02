@@ -1,5 +1,9 @@
 # BRIGHT blockchain-api
 
+For clustered Flower training and on-chain EZKL forecast verification, see [the Phase 2 guide](zkml/README.md).
+
+For the event-driven hierarchical PSO deployment, Python workers, timeout behavior and test commands, see [Running the distributed PSO locally](distributed-nodes/README.md).
+
 # Start Blockchain  chain
 
 Using the folder provided, the steps to run deploy contracts from truffle to parity are:

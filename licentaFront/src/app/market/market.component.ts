@@ -3,6 +3,7 @@ import {
   ViewChild, AfterViewInit
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { BaseChartDirective, NgChartsModule } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions, Chart, registerables } from 'chart.js';
@@ -16,6 +17,9 @@ import {
   IntradayDashboard
 } from '../services/market.service';
 import { Subscription } from 'rxjs';
+import { DashboardComponent } from '../dashboard/dashboard.component';
+import { MarketActionsComponent } from './market-actions.component';
+import { P2pPanelComponent } from './p2p-panel.component';
 
 // Register Chart.js built-ins + zoom plugin
 Chart.register(...registerables, zoomPlugin);
@@ -37,14 +41,15 @@ Chart.register(...registerables, zoomPlugin);
 @Component({
   selector:    'app-market',
   standalone:  true,
-  imports:     [CommonModule, FormsModule, NgChartsModule, LoadingSpinnerChartComponent],
+  imports:     [CommonModule, RouterLink, FormsModule, NgChartsModule, LoadingSpinnerChartComponent, P2pPanelComponent, DashboardComponent, MarketActionsComponent],
   templateUrl: './market.component.html',
   styleUrls:   ['./market.component.css'],
 })
 export class MarketComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // ── State ─────────────────────────────────────────────────────────────────
-  activeTab:   'da' | 'id' = 'da';
+  isManager = false;
+  activeTab:   'da' | 'id' | 'p2p' = 'da';
   loading      = false;
   errorMessage = '';
   username     = '';
@@ -69,6 +74,7 @@ export class MarketComponent implements OnInit, OnDestroy, AfterViewInit {
   };
   daMCPOptions: ChartOptions<'line'> = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: { position: 'top' },
       title:  { display: true, text: 'Day-Ahead Market Clearing Price (24h)' },
@@ -98,6 +104,7 @@ export class MarketComponent implements OnInit, OnDestroy, AfterViewInit {
   };
   daForecastOptions: ChartOptions<'bar'> = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: { position: 'top' },
       title:  { display: true, text: 'LSTM Forecast: Renewable vs Demand' },
@@ -133,6 +140,7 @@ export class MarketComponent implements OnInit, OnDestroy, AfterViewInit {
   };
   idMCPOptions: ChartOptions<'line'> = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: { position: 'top' },
       title:  { display: true, text: 'Intra-Day MCP & Renewable Forecast (15-min intervals)' },
@@ -154,6 +162,7 @@ export class MarketComponent implements OnInit, OnDestroy, AfterViewInit {
     // Resolve username from the auth service
     this.userSub = this.authService.user$.subscribe(user => {
       if (user?.username) {
+        this.isManager = user.roles?.includes('MANAGER');
         this.username = user.username;
         this.loadDashboards();
       }

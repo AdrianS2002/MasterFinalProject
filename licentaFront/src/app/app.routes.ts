@@ -10,14 +10,15 @@ import { ManageUsersComponent } from './manage-users/manage-users.component';
 import { MarketComponent } from './market/market.component';
 
 export const routes: Routes = [
+    {path:'trade-demo',loadComponent:()=>import('./market/trade-demo.component').then(m=>m.TradeDemoComponent)},
     {path: 'login', component: LoginComponent},
     {path: 'signup', component: SignupComponent},
     {path: 'home', component: HomeComponent},
     {path: 'spinner1', component: LoadingSpinnerChartComponent},
     {path: 'about', component: AboutComponent},
-    {path: 'optimization', component: OptimizationComponent, canActivate:[AuthGuard]},
-    {path: 'manage-users', component: ManageUsersComponent, canActivate:[AuthGuard]},
-    {path: 'market', component: MarketComponent, canActivate:[AuthGuard]},
+    {path: 'optimization', component: OptimizationComponent, canActivate:[AuthGuard], data:{roles:['MANAGER','USER']}},
+    {path: 'manage-users', component: ManageUsersComponent, canActivate:[AuthGuard], data:{roles:['MANAGER']}},
+    {path: 'market', component: MarketComponent, canActivate:[AuthGuard], data:{roles:['MANAGER','USER']}},
     { path: '', redirectTo: 'login', pathMatch: 'full' },
     {path: '**', redirectTo: 'login'}
 ];

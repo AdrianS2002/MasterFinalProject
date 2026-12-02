@@ -33,15 +33,14 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'pug');  //jade era inainte
 app.disable('etag');
 app.use(logger('dev'));
-app.use(cors());
-app.use(cookieParser());
+app.use(cors((req, cb) => cb(null, /^\/blockchain-api\/(auth|trading|users|contracts)(?:\/|$)/.test(req.path)
+    ? {origin: process.env.UI_ORIGIN || 'http://localhost:4200', credentials: true} : {})));
+app.use(cookieParser(process.env.TRADING_SESSION_SECRET || require('node:crypto').randomBytes(32).toString('hex')));
 
 app.use((req, res, next) => {
     console.log("==== New request received ====");
     console.log("Method:", req.method);
     console.log("URL:", req.originalUrl);
-    console.log("Headers:", req.headers);
-    console.log("Body:", req.body);
     next();
 });
 
@@ -54,6 +53,7 @@ app.use(baseURL + '/', indexRouter);
 app.use(baseURL + '/chain', chainRouter);
 app.use(baseURL + '/test', testRouter);
 app.use(baseURL + '/auth', authRoutes);
+app.use(baseURL + '/trading', require('./src/routes/trading-routes'));
 app.use(baseURL + '/contracts', contractRoutes);
 app.use(baseURL + '/locations', locationRoutes)
 app.use(baseURL + '/users', userRoutes);
@@ -81,10 +81,10 @@ app.use(function (err, req, res, next) {
 
 
 //posibil si port
-let host = 'localhost';
-let user = 'root';
-let password = 'root';
-let database = 'licenta-dsrl';
+let host = process.env.DB_HOST || 'localhost';
+let user = process.env.DB_USER || 'root';
+let password = process.env.DB_PASSWORD ?? 'root';
+let database = process.env.DB_NAME || 'licenta-dsrl';
 
 let db_config = {
     host: host,

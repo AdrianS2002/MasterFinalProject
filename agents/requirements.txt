@@ -1,0 +1,10 @@
+langgraph==1.0.5
+langchain-core==1.2.7
+langchain-openai==1.1.7
+pydantic>=2.10,<3
+python-dotenv==1.2.1
+web3==7.14.0
+websockets==13.1
+requests>=2.32,<3
+pytest==8.4.2
+pywin32==312; sys_platform == "win32"

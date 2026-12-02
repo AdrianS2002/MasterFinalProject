@@ -13,6 +13,7 @@ describe("Synchronization between Node and GlobalContract", function () {
         GlobalContract = await ethers.getContractFactory("GlobalContract");
         globalContract = await GlobalContract.deploy();
         await globalContract.waitForDeployment();
+        await globalContract.registerFlatReporter(addr1.address);
 
         // Deploy Node contract, incluzând valorile de flexibilitate
         Node = await ethers.getContractFactory("Node");

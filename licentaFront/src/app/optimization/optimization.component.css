@@ -552,3 +552,4 @@ button {
     color: var(--primary-bg); 
     cursor: pointer;
   }
+:host {display:block;padding-top:60px}

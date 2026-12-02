@@ -13,6 +13,7 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./header.component.css'] 
 })
 export class HeaderComponent implements OnInit, OnDestroy {
+  isManager = false;
   isLoggedIn = false; 
   private userSub!: Subscription;
 
@@ -20,6 +21,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.userSub = this.authService.user$.subscribe(user => {
+      this.isManager = !!user?.roles?.includes('MANAGER');
       this.isLoggedIn = !!user; // true dacă există user, false dacă nu
     });
   }

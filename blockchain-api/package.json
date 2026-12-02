@@ -37,6 +37,7 @@
   },
   "devDependencies": {
     "hardhat": "^2.22.17",
+    "solc": "0.8.26",
     "sinon": "^19.0.2"
   }
 }

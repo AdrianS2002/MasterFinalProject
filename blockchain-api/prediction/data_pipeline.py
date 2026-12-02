@@ -277,7 +277,7 @@ def run_da_pipeline(dry_run: bool = False) -> dict:
         print("[DA] Committing forecast to DayAheadMarket contract …")
         w3      = _connect_web3()
         da_ctr  = _load_contract(w3, DA_ABI_PATH, DA_CONTRACT_ADDR)
-        receipt = _send_tx(w3, da_ctr.functions.openBidding(consumption_fp, renewable_fp))
+        receipt = _send_tx(w3, da_ctr.functions.openBidding(renewable_fp, consumption_fp))
         print(f"[DA] openBidding tx: {receipt.transactionHash.hex()}")
     else:
         print("[DA] Dry-run mode — skipping blockchain commit")

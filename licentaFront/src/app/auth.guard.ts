@@ -20,7 +20,7 @@ export class AuthGuard implements CanActivate {
         console.log('AuthGuard - current user:', user);
         if (!user) {
           console.log('AuthGuard - user not logged in. Redirecting.');
-          return this.router.createUrlTree(['/auth']);
+          return this.router.createUrlTree(['/login']);
         }
 
         if (route.data && route.data['roles']) {
@@ -29,7 +29,7 @@ export class AuthGuard implements CanActivate {
           console.log('AuthGuard - allowed roles:', allowedRoles, 'hasRole:', hasRole);
           if (!hasRole) {
             console.log('AuthGuard - user does not have required role. Redirecting.');
-            return this.router.createUrlTree(['/unauthorized']);
+            return this.router.createUrlTree(['/home']);
           }
         }
         console.log('AuthGuard - access granted');

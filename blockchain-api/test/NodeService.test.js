@@ -21,6 +21,7 @@ describe("🔹 Node BLL Service Tests", function () {
         sinon.stub(accountDao, "QueryAccountAddressByUsername").resolves({ address: ownerAddress });
         sinon.stub(contractDao, "QueryContractByTypeAndOwner").resolves({ address: contractAddress });
     
+        sinon.stub(nodeDAO, "getPosition").resolves({ position: [10] });
         let contractInfo;
         try {
             contractInfo = await nodeBLL.getPosition(username);
@@ -115,6 +116,7 @@ describe("🔹 Node BLL Service Tests", function () {
     it("should get objective function result", async function () {
         sinon.stub(accountDao, "QueryAccountAddressByUsername").resolves({ address: ownerAddress });
         sinon.stub(contractDao, "QueryContractByTypeAndOwner").resolves({ address: contractAddress });
+        sinon.stub(nodeDAO, "getPosition").resolves({ position: [10] });
         sinon.stub(nodeDAO, "getObjectiveFunctionResult").resolves(150);
 
         let result = await nodeBLL.getObjectiveFunctionResult(username);

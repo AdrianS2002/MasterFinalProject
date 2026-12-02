@@ -47,7 +47,7 @@ export class HomeComponent implements AfterViewInit {
   };
   constructor(private router: Router, private transitionService: TransitionService, private authService: AuthService, private usersService: UsersService, private contractService: ContractService, private locationService: LocationService, private nodeService: NodeService) {
     this.authService.user$.subscribe(user => {
-      this.userRole = user?.roles?.[0] || null;
+      this.userRole = user?.roles?.includes('MANAGER') ? 'MANAGER' : user?.roles?.includes('USER') ? 'USER' : null;
       this.username = user?.username || null;
       this.currentUser = user || null;
 
@@ -223,9 +223,7 @@ export class HomeComponent implements AfterViewInit {
         );
 
         if (matched) {
-          this.contractService.updateContract(matched.id!, {
-            owner: '0x0000000000000000000000000000000000000000'
-          }).subscribe({
+          this.contractService.updateContractOwner(matched.id!, '0x0000000000000000000000000000000000000000').subscribe({
             next: () => {
               console.log("✅ Consumption point unassigned.");
               this.userConsumptionPoint = null;

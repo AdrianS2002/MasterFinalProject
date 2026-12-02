@@ -1,5 +1,4 @@
 const globalDAO = require('../eth-dao/global-dao');
-const clusterDAO = require('../eth-dao/cluster-dao');
 const contractDao = require('../db-dao/contracts-dao.js');
 const enums = require('../models/enums');
 
@@ -12,30 +11,12 @@ async function getGlobalContract() {
     return { contractAddress: contract.address, ownerAddress: globalOwnerAddress };
 }
 
-// Compute global optimal plan.
-// When ClusterContracts are deployed, each cluster is flushed first so the
-// GlobalContract aggregates the latest intra-cluster results.
+// Manual computation remains available on flat-mode deployments.
 async function computeGlobalOptimalPlan() {
-    try {
-        let { contractAddress, ownerAddress } = await getGlobalContract();
-
-        // Flush every registered ClusterContract before computing the global plan.
-        // This is a no-op when no clusters exist (flat-PSO mode).
-        try {
-            const clusters = await contractDao.QueryContractsByType(enums.ContractType.CLUSTER);
-            for (const cluster of clusters) {
-                await clusterDAO.computeClusterPlan(cluster.address, ownerAddress);
-            }
-        } catch (clusterErr) {
-            // Non-fatal: clusters may not be deployed yet.
-            console.log('ℹ️  No clusters to flush (skipping):', clusterErr.message);
-        }
-
-        const tx = await globalDAO.computeGlobalOptimalPlan(contractAddress, ownerAddress);
-        return { transaction: tx };
-    } catch (e) {
-        return Promise.reject(e);
-    }
+    const {contractAddress, ownerAddress} = await getGlobalContract();
+    const transaction = await globalDAO.computeGlobalOptimalPlan(contractAddress, ownerAddress);
+    if (transaction instanceof Error) throw transaction;
+    return {transaction};
 }
 
 async function getGlobalPlanHistory() {

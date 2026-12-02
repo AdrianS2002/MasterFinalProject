@@ -3,10 +3,7 @@ const user = require("../db-dao/models/account.js");
 const uuid = require("uuid");
 const { ethers } = require("hardhat");
 const abi = require("../../artifacts/contracts/Node.sol/Node.json").abi;
-const provider = new ethers.JsonRpcProvider("http://127.0.0.1:8545", {
-    name: "localnet",
-    chainId: 1337
-});
+const { provider } = require("./rpc");
 function generateUUID()
 {
     return uuid.v4();
@@ -47,7 +44,7 @@ function listToDTO(list, model)
 }
 
 async function getHardhatAccounts() {
-    const accounts = await ethers.getSigners();
+    const accounts = await provider.listAccounts();
     return accounts.map(signer => signer.address);
 }
 

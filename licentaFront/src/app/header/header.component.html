@@ -5,9 +5,10 @@
   
     <nav class="nav">
       <a (click)="navigateToHome()" class="nav-item">Home</a>
-      <a (click)="navigateToOptimization()" class="nav-item">Optimization</a>
+      <a *ngIf="isManager" (click)="navigateWithTransition('/manage-users')" class="nav-item">Manage users</a>
+      <a *ngIf="isLoggedIn" (click)="navigateToOptimization()" class="nav-item">Optimization</a>
       <a (click)="navigateToAbout()" class="nav-item">About</a>
-      <a (click)="navigateToMarket()" class="nav-item">Market</a>
+      <a *ngIf="isLoggedIn" (click)="navigateToMarket()" class="nav-item">Market</a>
       <div class="auth-buttons" *ngIf="isLoggedIn; else loggedOutTemplate">
         <button class="logout-btn" (click)="logout()">Logout</button>
       </div>

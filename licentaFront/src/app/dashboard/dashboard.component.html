@@ -1,0 +1,37 @@
+<section>
+<h2>{{path==='manager/grid'?'Grid optimization':path==='own-schedule'?'My schedule and forecast':path==='own-da'?'My day-ahead allocation':path==='own-id'?'My intraday balance':path.endsWith('/runtime')?'Agent runtime':path==='manager/book'?'Market liquidity':'My P2P orders and fills'}}</h2>
+<p *ngIf="error" role="status">{{error}}</p><p *ngIf="!loaded && !error">Loading deployment data…</p>
+<p *ngIf="loaded && !view">{{path.endsWith('/runtime')?'No signed runtime report yet.':'No assigned consumption point in this deployment.'}}</p>
+<ng-container *ngIf="view as v">
+<p *ngIf="path==='own-da'">{{v.submitted?'Bid submitted':'No bid submitted'}} · {{v.cleared?'Market cleared':'Awaiting clearing'}}</p>
+<p *ngIf="path==='own-id'">{{v.imbalanceCost==null?'No deviations recorded for this worker.':'Imbalance charge (EUR) '+v.imbalanceCost}}</p>
+<p *ngIf="v.max">Round {{v.iteration!+1}} of {{v.max}} · {{v.finalized?'Finalized':'In progress'}} · Block {{v.blockTag}}</p>
+<p *ngIf="v.initialCost">Objective cost at round start {{v.initialCost}} · Best recorded {{v.rounds?.at(-1)?.cost ?? 'Awaiting first close'}}</p>
+<p *ngIf="v.layout as l">Cluster sizing {{l.mode}} · Estimated closing gas {{l.estimatedClosingGas | number}} · Gas ceiling {{l.gasCeiling | number}}</p>
+<details *ngFor="let c of v.clusters;index as i"><summary>PSO cluster {{i+1}} · {{c.members.length}} workers · {{c.completed}} completed rounds · {{c.submitted}} submissions pending aggregation</summary>
+<code>{{c.address}}</code><ul><li *ngFor="let n of c.members">Node {{n.node}} · Worker {{n.worker}}<br>FL cluster {{n.modelGroup ?? 'unknown'}} · Model verifier {{n.verifier || 'unassigned'}} · {{n.verified?'Verified inference recorded':'Awaiting proof'}}</li></ul></details>
+<p *ngIf="v.worker">Worker {{v.worker}} · Assigned verifier {{v.verifier || 'unassigned'}}</p>
+<p *ngIf="v.worker && !v.evidence">Awaiting a published forecast or forecast-backed order.</p>
+<details *ngIf="v.evidence as e"><summary>ZK-verified forecast inference</summary>
+<p>Proof digest (Keccak-256) <code>{{e.proofHash}}</code></p><p>Forecast commitment <code>{{e.forecastHash}}</code></p><p>Verifier <code>{{e.verifier}}</code></p><p>Transaction <code>{{e.transaction}}</code></p></details>
+<ng-container *ngIf="path.endsWith('/runtime')"><p>Installed on the API host’s Ollama server · {{v.catalog?.join(', ') || (v.catalog?'No models':'Catalog unavailable')}}</p>
+<p *ngIf="!v.detail">No signed worker cycle reported yet.</p></ng-container>
+<p *ngIf="v.detail as d"><strong>{{d.model}}</strong> · {{d.provider}} · {{d.mode==='scripted'?'Scripted test':'LLM tool calling'}} · ZK mode {{d.zkMode}}<br>
+{{recency}} · Last signed cycle {{v.created_at | date:'medium'}}</p>
+<p *ngIf="v.deployed===false">P2P market awaiting deployment.</p>
+<div class="figures"><figure *ngFor="let f of figures"><figcaption>{{f.title}}</figcaption><div><canvas baseChart [type]="f.kind" [data]="f.data" [options]="options"></canvas></div></figure></div>
+<ng-container *ngIf="v.deployed">
+<ng-container *ngIf="path==='manager/book'"><h3>Depth by price</h3>
+<label>Delivery hour <select [(ngModel)]="hour"><option *ngFor="let h of hours" [ngValue]="h">{{h}}:00</option></select></label>
+<table *ngIf="levels.length"><thead><tr><th>Side</th><th>Limit RON/kWh</th><th>Green flag</th><th>Open kWh</th></tr></thead>
+<tbody><tr *ngFor="let level of levels"><td>{{level.side}}</td><td>{{level.price}}</td><td>{{level.green?'Yes':'Unspecified'}}</td><td>{{level.kwh | number:'1.2-2'}}</td></tr></tbody></table>
+<p *ngIf="!levels.length">No resting orders for this hour.</p></ng-container>
+<h3>{{path==='manager/book'?'Open orders':'Order history'}}</h3>
+<p *ngIf="!v.orders?.length">No orders.</p>
+<table *ngIf="v.orders?.length"><thead><tr><th>ID</th><th>Hour</th><th>Side</th><th>Green</th><th>RON/kWh</th><th>Open / placed kWh</th><th>Status</th></tr></thead>
+<tbody><tr *ngFor="let o of v.orders"><td>{{o.id}}</td><td>{{o.slot}}</td><td>{{o.side}}</td><td>{{o.green?'Yes':'Unspecified'}}</td><td>{{o.price}}</td><td>{{o.remaining}} / {{o.quantity}}</td><td>{{o.status}}</td></tr></tbody></table>
+<h3>Matched trades</h3><p *ngIf="!v.fills?.length">No matched trades.</p>
+<table *ngIf="v.fills?.length"><thead><tr><th>Hour</th><th>kWh</th><th>Execution RON/kWh</th><th>Forecasts</th><th>Transaction</th></tr></thead>
+<tbody><tr *ngFor="let f of v.fills"><td>{{f.slot}}</td><td>{{f.quantity}} {{path==='manager/book'?'':f.side}}</td><td>{{f.price}}</td><td>ZK-verified</td><td><code [title]="f.transaction">{{f.transaction.slice(0,14)}}…</code></td></tr></tbody></table>
+<p>Both order forecasts passed on-chain inference verification. Renewable origin and physical delivery are simulated.</p>
+</ng-container></ng-container></section>

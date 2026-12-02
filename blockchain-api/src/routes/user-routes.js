@@ -1,12 +1,28 @@
 const express = require('express');
 const router = express.Router();
 const userService = require('../db-bll/userService');
+const {session,manager} = require('../utils/session');
+const db = require('../db-dao/database');
+router.use(async(req,res,next)=>{
+    try {
+        const id=session(req);
+        if (req.method==='GET' && req.path==='/'+id) return next();
+        if (req.method==='GET' && req.path.startsWith('/consumption-point/')) {
+            const name=decodeURIComponent(req.path.slice('/consumption-point/'.length));
+            const [rows]=await db.execute("SELECT 1 FROM credentials WHERE user_id=? AND username=?",[id,name]);
+            if(rows.length) return next();
+        }
+        await manager(req);
+        next();
+    } catch (e) { res.status(e.status || 503).json({error:e.message}); }
+});
+const publicUser = ({id,address,username,role}) => ({id,address,username,role});
 
 // Get all users
 router.get('/', async (req, res) => {
     try {
         const users = await userService.getAllUsers();
-        res.send(users);
+        res.send(users.map(publicUser));
     } catch (err) {
         console.error('Get all users error:', err.message);
         res.status(500).send({ error: err.message });
@@ -20,7 +36,7 @@ router.get('/:id', async (req, res) => {
         if (!user) {
             return res.status(404).send({ error: 'User not found' });
         }
-        res.send(user);
+        res.send(publicUser(user));
     } catch (err) {
         console.error('Get user by ID error:', err.message);
         res.status(500).send({ error: err.message });

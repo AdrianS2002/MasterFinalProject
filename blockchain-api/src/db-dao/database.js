@@ -1,10 +1,10 @@
 const mysql = require("mysql2");
 
 const db_config = {
-    host: "localhost",      // Use the correct DB host
-    user: "root",           // Your DB username
-    password: "root",       // Your DB password
-    database: "licenta-dsrl" // Your DB name
+    host: process.env.DB_HOST || "localhost",
+    user: process.env.DB_USER || "root",
+    password: process.env.DB_PASSWORD ?? "root",
+    database: process.env.DB_NAME || "licenta-dsrl"
 };
 
 // Create a connection pool (better for multiple queries)

@@ -1,11 +1,12 @@
 import { AfterViewInit, Component, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DashboardComponent } from '../dashboard/dashboard.component';
 import { BaseChartDirective, NgChartsModule } from 'ng2-charts';
 import { OptimizationService, GlobalPlanEntry } from '../services/optimization.service';
 import { ChartConfiguration, Chart, ChartType, registerables, ScriptableContext, ChartData, ChartOptions } from 'chart.js';
 import { MatrixController, MatrixElement } from 'chartjs-chart-matrix';
 import { FormsModule } from '@angular/forms';
-import { Nodes } from './nodes';
+
 import { LoadingSpinnerChartComponent } from "../loading-spinner-chart/loading-spinner-chart.component";
 import { AuthService } from '../services/auth.service';
 import { ClusterService, ClusterSummary } from '../services/cluster.service';
@@ -16,13 +17,13 @@ import zoomPlugin from 'chartjs-plugin-zoom';
 import { ContractService } from '../services/contract.service';
 import { forkJoin, map, min } from 'rxjs';
 import { dateTimestampProvider } from 'rxjs/internal/scheduler/dateTimestampProvider';
-import {results} from './totalGridOptimization';
+
 Chart.register(...registerables, MatrixController, MatrixElement, zoomPlugin);
 
 @Component({
   selector: 'app-optimization',
   standalone: true,
-  imports: [CommonModule, NgChartsModule, FormsModule, LoadingSpinnerChartComponent],
+  imports: [DashboardComponent, CommonModule, NgChartsModule, FormsModule, LoadingSpinnerChartComponent],
   templateUrl: './optimization.component.html',
   styleUrls: ['./optimization.component.css']
 })
@@ -71,7 +72,6 @@ export class OptimizationComponent implements OnInit, AfterViewInit {
   bestGlobalPlan: number[] = [];
   public userRole: 'MANAGER' | 'USER' | null = null;
 
-  costBeforeOptimization: number | null = null;
 
   position: number[] = [];
   personalBestPosition: number[] = [];
@@ -242,7 +242,7 @@ export class OptimizationComponent implements OnInit, AfterViewInit {
 
  constructor(private optimizationService: OptimizationService, private router: Router, private authService: AuthService, private nodeService: NodeService, private usersService: UsersService, private contractService: ContractService, private clusterService: ClusterService) {
     this.authService.user$.subscribe(user => {
-      this.userRole = user?.roles?.[0] || null;
+      this.userRole = user?.roles?.includes('MANAGER') ? 'MANAGER' : user?.roles?.includes('USER') ? 'USER' : null;
       this.username = user?.username || null;
     })
   }
@@ -276,12 +276,8 @@ export class OptimizationComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     Chart.register(...registerables, MatrixController, MatrixElement);
-    this.loadData();
-    this.loadNodeData();
-    this.loadInitialNodeData();
-    this.calculateInitialCost();
-    
     if (this.userRole === 'MANAGER') {
+      this.loadData();
       this.contractService.getAllContracts().subscribe(contracts => {
         
         const nodeOwnerUsernames = contracts
@@ -290,7 +286,7 @@ export class OptimizationComponent implements OnInit, AfterViewInit {
           
         this.usersService.getAllUsers().subscribe(users => {
           this.breakdownUsers = users.filter(u =>
-            u.username && nodeOwnerUsernames.includes(u.username.toLowerCase())
+            u.username && nodeOwnerUsernames.includes(u.address.toLowerCase())
           );
           
           if (this.breakdownUsers.length > 0) {
@@ -302,7 +298,7 @@ export class OptimizationComponent implements OnInit, AfterViewInit {
         });
       });
       
-      this.generatePSOResultsChart();
+
       this.loadClusterData();
     }
   }
@@ -464,64 +460,7 @@ export class OptimizationComponent implements OnInit, AfterViewInit {
     };
   }
 
-  calculateInitialCost(): void {
-    let totalCost = 0;
-    for (const node of Nodes) {
-      for (let i = 0; i < node.initialPosition.length; i++) {
-        totalCost += node.initialPosition[i] * node.initialTariff[i];
-      }
-    }
-    this.costBeforeOptimization = totalCost;
-    console.log('💰 Cost inițial al rețelei:', totalCost);
-  }
-
-  // Load node data for charts
-
-  loadInitialNodeData(): void {
-    if (!this.username) return;
-
-    this.usersService.getConsumptionPointByUsername(this.username).subscribe(response => {
-      const nodeName = response.name;
-      const nodeIndex = Number(nodeName.split(' ')[1]) - 1;
-
-      if (!isNaN(nodeIndex) && Nodes[nodeIndex]) {
-        this.initialPosition = Nodes[nodeIndex].initialPosition;
-        this.initialTariff = Nodes[nodeIndex].initialTariff;
-        this.updatePositionChart(); // re-render chart with initial position
-      } else {
-        console.warn("⚠️ Index nod invalid sau nod inexistent:", nodeName);
-      }
-    });
-  }
-  //PSSSSSSOOOOOOOO
-
-  chartResultsData: ChartConfiguration<'line'>['data'] = {
-  labels: [],
-  datasets: []
-};
-
-chartResultsOptions: ChartConfiguration<'line'>['options'] = {
-  responsive: true,
-  plugins: {
-    legend: { display: true },
-    tooltip: { enabled: true },
-    zoom: {
-      pan: { enabled: true, mode: 'xy' },
-      zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'xy' }
-    }
-  },
-  scales: {
-    x: {
-      title: { display: true, text: 'Iteration Number' }
-    },
-    y: {
-      title: { display: true, text: 'kWh' },
-      min: 0
-    }
-  }
-};
-
-loadClusterData(): void {
+  loadClusterData(): void {
     this.isLoadingClusters = true;
     this.clusterService.getClustersSummary().subscribe({
       next: (summaries) => {
@@ -533,7 +472,7 @@ loadClusterData(): void {
             labels: hours,
             datasets: [{
               label: `${cluster.name} Best Plan`,
-              data: plan.map(v => v < 0 ? 0 : v),
+              data: plan,
               borderColor: '#00ffc8',
               backgroundColor: 'rgba(0,255,200,0.15)',
               fill: true,
@@ -542,7 +481,7 @@ loadClusterData(): void {
             },
             ...(this.bestGlobalPlan.length ? [{
               label: 'Global Plan',
-              data: this.bestGlobalPlan.map(v => v < 0 ? 0 : v),
+              data: this.bestGlobalPlan,
               borderColor: '#ff9800',
               backgroundColor: 'rgba(255,152,0,0.08)',
               fill: false,
@@ -570,36 +509,13 @@ loadClusterData(): void {
     if (!ts || ts === '0') return '—';
     return new Date(Number(ts) * 1000).toLocaleTimeString();
   }
-
-generatePSOResultsChart(): void {
-  const labels = results.map(r => r.iteration.toString());
-
-  this.chartResultsData = {
-    labels,
-    datasets: [
-      {
-        label: 'Community Grid Consumption',
-        data: results.map(r => +r.totalConsumtionInGrid),
-        borderColor: 'blue',
-        backgroundColor: 'rgba(0, 0, 255, 0.1)',
-        borderWidth: 2,
-        tension: 0.3,
-        fill: true
-      },
-      {
-        label: 'Community Renewable Usage',
-        data: results.map(r => r.totalRenewable),
-        borderColor: 'green',
-        backgroundColor: 'rgba(0, 255, 0, 0.1)',
-        borderWidth: 2,
-        tension: 0.3,
-        fill: true
-      }
-    ]
-  };
-}
-  
-
+  loadedWorker = '';
+  onNodeBaseline(point:{worker:string;baseline:number[]}):void {
+    if(point.worker===this.loadedWorker)return;
+    this.loadedWorker=point.worker;
+    this.initialPosition=point.baseline;
+    this.loadNodeData();
+  }
 
   loadNodeData(): void {
     if (!this.username) return;
@@ -647,6 +563,7 @@ generatePSOResultsChart(): void {
     // 🔌 Tarife
     this.nodeService.getTariff(this.username).subscribe(data => {
       this.tariff = data;
+      this.initialTariff = data;
       this.optimizedTariff = data;
       console.log("🎯 Tariff response as numbers:", this.tariff);
       this.updateTariffChart();

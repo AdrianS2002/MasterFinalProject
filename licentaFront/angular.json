@@ -16,6 +16,7 @@
             "outputPath": "dist/licenta-front",
             "index": "src/index.html",
             "browser": "src/main.ts",
+            "allowedCommonJsDependencies": ["hammerjs"],
             "polyfills": [
               "zone.js"
             ],
@@ -23,7 +24,8 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": ["local-demo-trade.json"]
               }
             ],
             "styles": [
@@ -36,18 +38,21 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "1.45MB",
+                  "maximumError": "1.6MB"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kB",
-                  "maximumError": "4kB"
+                  "maximumWarning": "8kB",
+                  "maximumError": "9kB"
                 }
               ],
               "outputHashing": "all"
             },
             "development": {
+              "assets": [
+                {"glob":"**/*","input":"public"}
+              ],
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true

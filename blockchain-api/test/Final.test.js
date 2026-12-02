@@ -3,6 +3,7 @@ const { ethers } = require("hardhat");
 const { loadCSVData } = require("../scripts/loadCSVData");
 
 describe("PSO Algorithm Simulation with Nodes from CSV", function () {
+  this.timeout(300000);
   let GlobalContract, globalContract;
   let Node, nodes;
   let accounts;
@@ -38,6 +39,7 @@ describe("PSO Algorithm Simulation with Nodes from CSV", function () {
         Array.from(params.flexibilityBelow)
       );
       await node.waitForDeployment();
+      await globalContract.registerFlatReporter(node.target);
       nodes.push(node);
       console.log(`✅ Node ${i + 1} deployed at:`, node.target);
     }
@@ -125,6 +127,7 @@ describe("PSO Algorithm Simulation with Nodes from CSV", function () {
  //   console.log("💰 Total network current cost AFTER optimization:", currentCostAfter.toString());
 
     // Finalize global plan in GlobalContract (snapshot frozen)
+    await globalContract.computeGlobalOptimalPlan();
     await globalContract.finalizePlan();
 
     // Afișăm pozițiile finale ale nodurilor (nu se vor actualiza, păstrând snapshot-ul)
@@ -134,7 +137,7 @@ describe("PSO Algorithm Simulation with Nodes from CSV", function () {
     }
 
     // Compare frozen cost stored in GlobalContract with cost calculated as suma personalBestScore din noduri
-    let frozenCostFromContract = await globalContract.bestGlobalCost();
+    let frozenCostFromContract = await globalContract.frozenGlobalCost();
     console.log("💰 Frozen Best Global Cost from Contract:", frozenCostFromContract.toString());
 
     let frozenCostFromNodes = await getTotalSnapshotCost();

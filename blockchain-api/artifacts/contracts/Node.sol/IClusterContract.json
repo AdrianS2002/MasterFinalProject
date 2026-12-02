@@ -58,6 +58,29 @@
     {
       "inputs": [
         {
+          "internalType": "uint256",
+          "name": "round",
+          "type": "uint256"
+        },
+        {
+          "internalType": "int256[]",
+          "name": "plan",
+          "type": "int256[]"
+        },
+        {
+          "internalType": "int256",
+          "name": "score",
+          "type": "int256"
+        }
+      ],
+      "name": "submit",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
           "internalType": "int256[]",
           "name": "newPosition",
           "type": "int256[]"

@@ -42,7 +42,7 @@ async function updateVelocityAndPosition(username, global_contract_address) {
             return { message: "No update needed", lastKnownGlobalTimestamp, lastUpdatedTimestamp };
         }
 
-        let tx = await nodeDAO.updateVelocityAndPosition(contractAddress, ownerAddress);
+        let tx = await nodeDAO.updateVelocityAndPosition(contractAddress, ownerAddress, global_contract_address);
         return Promise.resolve({ transaction: tx });
     } catch (e) {
         return Promise.reject(e);
